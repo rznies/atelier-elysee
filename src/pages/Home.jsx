@@ -4,6 +4,7 @@ import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import { projectsData } from '../data/projects';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { unsplashSrcSet } from '../utils/image';
 
 export default function Home({
   setActivePage,
@@ -149,31 +150,48 @@ export default function Home({
   }, []);
 
   const handleCarouselScroll = () => {
-    if (!carouselRef.current) return;
-    const scrollLeft = carouselRef.current.scrollLeft;
-    const itemWidth = carouselRef.current.offsetWidth * 0.85;
-    const index = Math.round(scrollLeft / itemWidth);
-    setCollectionIndex(index);
+    const el = carouselRef.current;
+    if (!el || !el.children.length) return;
+    const firstItem = el.children[0];
+    const gap = parseFloat(getComputedStyle(el).columnGap || getComputedStyle(el).gap) || 0;
+    const itemWidth = firstItem.getBoundingClientRect().width + gap;
+    if (!itemWidth) return;
+    const index = Math.round(el.scrollLeft / itemWidth);
+    setCollectionIndex(Math.min(Math.max(index, 0), collectionProjects.length - 1));
   };
 
   return (
     <div ref={containerRef} className="space-y-20 sm:space-y-28 md:space-y-32">
       {/* 1. HERO SECTION: MONUMENTAL, PROMINENT ARCHITECTURAL CANVAS */}
-      <section className="pt-20 sm:pt-24 md:pt-28 px-4 sm:px-6 md:px-10 max-w-[1440px] mx-auto">
-        <div className="relative rounded-3xl sm:rounded-4xl md:rounded-[40px] overflow-hidden h-[75vh] sm:h-[82vh] md:h-[88vh] min-h-[500px] max-h-[920px] w-full shadow-2xl border border-[#E5DFD3] group">
+      <section className="pt-[calc(1rem_+_env(safe-area-inset-top))] sm:pt-24 md:pt-28 px-4 sm:px-6 md:px-10 max-w-[1440px] mx-auto">
+        <div className="relative rounded-3xl sm:rounded-4xl md:rounded-[40px] overflow-hidden h-[88svh] sm:h-[82vh] md:h-[88vh] min-h-[500px] max-h-[920px] w-full shadow-2xl border border-[#E5DFD3] group">
           {/* Main Hero Architectural Image */}
           <img
             ref={heroImgRef}
             src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2600&q=92"
+            srcSet={unsplashSrcSet("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2600&q=92")}
+            sizes="(max-width: 1440px) 100vw, 1440px"
             alt="The Camellias Sky Penthouse — Atelier Élysée"
+            fetchpriority="high"
+            decoding="async"
             className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-1000 ease-out"
           />
 
           {/* Subtle soft bottom shadow */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
 
-          {/* Floating Action: Explore Selected Works */}
-          <div className="absolute bottom-6 sm:bottom-10 right-6 sm:right-10 z-10">
+          {/* Mobile Headline Overlay */}
+          <div className="absolute inset-x-0 bottom-0 p-6 z-10 md:hidden">
+            <span className="text-xs uppercase tracking-[0.2em] text-[#C5A880] font-light block">
+              Atelier Élysée
+            </span>
+            <h1 className="font-display text-3xl font-normal text-[#FAF8F5] leading-[1.08] mt-2 max-w-sm">
+              Contemporary Haute Interior Architecture
+            </h1>
+          </div>
+
+          {/* Floating Action: Explore Selected Works (Desktop) */}
+          <div className="absolute bottom-6 sm:bottom-10 right-6 sm:right-10 z-10 hidden md:block">
             <button
               onClick={() => {
                 setActivePage('portfolio');
@@ -197,7 +215,11 @@ export default function Home({
           <div className="gsap-bento-card lg:col-span-8 relative rounded-3xl sm:rounded-4xl overflow-hidden aspect-[4/3] sm:aspect-[16/11] border border-[#E5DFD3] shadow-lg group img-zoom-wrapper">
             <img
               src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=85"
+              srcSet={unsplashSrcSet("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=85")}
+              sizes="(max-width: 1024px) 100vw, 66vw"
               alt="Living Room Salon"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
             />
             {/* Cutout White Card */}
@@ -206,10 +228,10 @@ export default function Home({
                 Georgeus Interior
               </span>
               {/* Size 2: text-2xl */}
-              <h3 className="font-display text-xl sm:text-2xl font-normal text-[#141413] leading-tight">
+              <h2 className="font-display text-xl sm:text-2xl font-normal text-[#141413] leading-tight">
                 Modern <br />
                 Minimalist
-              </h3>
+              </h2>
             </div>
           </div>
 
@@ -224,17 +246,21 @@ export default function Home({
                 Aesthetic furniture where every piece tells a story of style
               </p>
               {/* Size 2: text-2xl */}
-              <h3 className="font-display text-xl sm:text-2xl font-normal text-[#141413] leading-tight">
+              <h2 className="font-display text-xl sm:text-2xl font-normal text-[#141413] leading-tight">
                 Into a gallery <br />
                 of elegance
-              </h3>
+              </h2>
             </div>
 
             {/* Bottom Image Card with Direct Circle Arrow */}
             <div className="gsap-bento-card relative rounded-3xl sm:rounded-4xl overflow-hidden aspect-[16/10] sm:aspect-[16/11] border border-[#E5DFD3] group img-zoom-wrapper flex-1">
               <img
                 src="https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=800&q=85"
+                srcSet={unsplashSrcSet("https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=800&q=85")}
+                sizes="(max-width: 1024px) 50vw, 33vw"
                 alt="Outdoor Armchair Living"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div className="absolute top-4 left-4">
@@ -293,7 +319,11 @@ export default function Home({
             <div className="rounded-3xl sm:rounded-4xl overflow-hidden aspect-[4/3] border border-[#E5DFD3] shadow-xl img-zoom-wrapper">
               <img
                 src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85"
+                srcSet={unsplashSrcSet("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85")}
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 alt="Contemporary Living Room Suite"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -359,7 +389,7 @@ export default function Home({
         <div
           ref={carouselRef}
           onScroll={handleCarouselScroll}
-          className="flex md:grid md:grid-cols-3 overflow-x-auto snap-x snap-mandatory gap-4 sm:gap-8 pb-4 no-scrollbar touch-pan-y"
+          className="flex md:grid md:grid-cols-3 overflow-x-auto snap-x snap-mandatory gap-4 sm:gap-8 pb-4 no-scrollbar"
         >
           {collectionProjects.map((item) => (
             <div
@@ -373,17 +403,21 @@ export default function Home({
             >
               <img
                 src={item.image}
+                srcSet={unsplashSrcSet(item.image)}
+                sizes="(max-width: 640px) 85vw, (max-width: 1024px) 45vw, 33vw"
                 alt={item.name}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               {/* Bottom Card Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end justify-between p-6">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent flex items-end justify-between p-6">
                 <div>
                   <span className="text-sm uppercase tracking-wider text-[#C5A880] font-light block">
                     {item.category}
                   </span>
                   {/* Size 2: text-2xl */}
-                  <h3 className="font-display text-2xl font-normal text-[#FAF8F5]">
+                  <h3 className="font-display text-2xl font-normal text-[#FAF8F5] drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
                     {item.name}
                   </h3>
                 </div>

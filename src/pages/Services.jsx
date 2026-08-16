@@ -4,7 +4,7 @@ import { servicesData, processSteps, faqsData } from '../data/services';
 import InvestmentCalculator from '../components/InvestmentCalculator';
 import gsap from 'gsap';
 
-export default function Services({ currency, openConsultation }) {
+export default function Services({ openConsultation }) {
   const [openFaq, setOpenFaq] = useState(0);
   const containerRef = useRef(null);
 
@@ -135,7 +135,7 @@ export default function Services({ currency, openConsultation }) {
           </p>
         </div>
 
-        <InvestmentCalculator currency={currency} openConsultation={openConsultation} />
+        <InvestmentCalculator openConsultation={openConsultation} />
       </div>
 
       {/* 4. Architectural Process */}
@@ -181,7 +181,7 @@ export default function Services({ currency, openConsultation }) {
               >
                 <button
                   onClick={() => toggleFaq(idx)}
-                  className="w-full p-6 text-left flex justify-between items-center cursor-pointer hover:bg-[#F8F5F0] transition-colors"
+                  className="w-full p-6 text-left flex justify-between items-center cursor-pointer hover:bg-[#F8F5F0] active:bg-[#F2EFE9] transition-colors"
                 >
                   <span className="font-display text-sm text-[#141413] font-normal pr-4">{faq.question}</span>
                   {isOpen ? (

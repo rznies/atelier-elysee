@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { journalArticles } from '../data/journal';
+import useLockBody from '../hooks/useLockBody';
+import { unsplashSrcSet } from '../utils/image';
 
 export default function Journal({ openConsultation }) {
   const [selectedArticle, setSelectedArticle] = useState(null);
+
+  useLockBody(!!selectedArticle);
 
   const leadArticle = journalArticles[0];
   const otherArticles = journalArticles.slice(1);
@@ -33,7 +37,11 @@ export default function Journal({ openConsultation }) {
           <div className="lg:col-span-7 aspect-[16/10] overflow-hidden img-zoom-wrapper">
             <img
               src={leadArticle.image}
+              srcSet={unsplashSrcSet(leadArticle.image)}
+              sizes="(max-width: 1024px) 100vw, 58vw"
               alt={leadArticle.title}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
             />
           </div>
@@ -89,7 +97,11 @@ export default function Journal({ openConsultation }) {
                 <div className="aspect-[16/10] overflow-hidden img-zoom-wrapper">
                   <img
                     src={article.image}
+                    srcSet={unsplashSrcSet(article.image)}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     alt={article.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -122,13 +134,18 @@ export default function Journal({ openConsultation }) {
 
       {/* 4. Reading Modal */}
       {selectedArticle && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fade-in">
-          <div className="bg-[#FAF8F5] border border-[#E5DFD3] rounded-3xl sm:rounded-4xl max-w-3xl w-full p-6 sm:p-12 shadow-2xl relative my-8 max-h-[90dvh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-6 animate-fade-in">
+          <div
+            className="bg-[#FAF8F5] border border-[#E5DFD3] rounded-t-3xl sm:rounded-4xl max-w-3xl w-full p-6 sm:p-12 shadow-2xl relative max-h-[88dvh] overflow-y-auto"
+            style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 1.5rem)' }}
+          >
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#E5DFD3] mx-auto mb-4" />
             <button
               onClick={() => setSelectedArticle(null)}
               className="absolute top-6 right-6 p-2.5 rounded-full bg-[#F4EFEA] text-[#141413] hover:bg-[#EAE3D9] transition-colors cursor-pointer"
+              aria-label="Close article"
             >
-              ✕
+              <X className="w-5 h-5" />
             </button>
 
             <div className="space-y-6">
@@ -146,7 +163,10 @@ export default function Journal({ openConsultation }) {
               <div className="rounded-3xl overflow-hidden aspect-[16/9] border border-[#E5DFD3]">
                 <img
                   src={selectedArticle.image}
+                  srcSet={unsplashSrcSet(selectedArticle.image)}
+                  sizes="(max-width: 640px) 100vw, 768px"
                   alt={selectedArticle.title}
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

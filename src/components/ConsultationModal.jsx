@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, CheckCircle, Shield, Sparkles, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import useLockBody from '../hooks/useLockBody';
 
 export default function ConsultationModal({ isOpen, onClose }) {
   const [step, setStep] = useState(1);
@@ -20,6 +21,8 @@ export default function ConsultationModal({ isOpen, onClose }) {
 
   const [bookingCode, setBookingCode] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  useLockBody(isOpen);
 
   if (!isOpen) return null;
 

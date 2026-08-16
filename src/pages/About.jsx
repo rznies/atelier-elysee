@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { teamMembers, studioOffices } from '../data/team';
 import gsap from 'gsap';
+import { unsplashSrcSet } from '../utils/image';
 
 export default function About({ openConsultation }) {
   const containerRef = useRef(null);
@@ -45,10 +46,14 @@ export default function About({ openConsultation }) {
       </div>
 
       {/* 2. Banner */}
-      <div className="relative rounded-4xl sm:rounded-5xl overflow-hidden shadow-2xl border border-[#E5DFD3] aspect-[21/9]">
+      <div className="relative rounded-4xl sm:rounded-5xl overflow-hidden shadow-2xl border border-[#E5DFD3] aspect-[4/3] md:aspect-[21/9]">
         <img
           src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85"
+          srcSet={unsplashSrcSet("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85")}
+          sizes="(max-width: 1440px) 100vw, 1440px"
           alt="Studio Atmosphere"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
         />
       </div>
@@ -97,13 +102,17 @@ export default function About({ openConsultation }) {
           Founding Principals
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {teamMembers.map((member, idx) => (
             <div key={idx} className="space-y-3 group">
               <div className="relative rounded-3xl overflow-hidden aspect-[3/4] border border-[#E5DFD3] img-zoom-wrapper">
                 <img
                   src={member.image}
+                  srcSet={unsplashSrcSet(member.image)}
+                  sizes="(max-width: 640px) 50vw, 25vw"
                   alt={member.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute bottom-3 left-3 bg-[#141413]/80 backdrop-blur-md text-[#FAF8F5] text-sm font-light px-2.5 py-1 rounded-full">

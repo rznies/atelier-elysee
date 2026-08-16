@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
+import MobileTabBar from './components/MobileTabBar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Portfolio from './pages/Portfolio';
@@ -9,7 +10,6 @@ import About from './pages/About';
 import Journal from './pages/Journal';
 import Contact from './pages/Contact';
 import ConsultationModal from './components/ConsultationModal';
-import MaterialModal from './components/MaterialModal';
 import LightboxModal from './components/LightboxModal';
 import { projectsData } from './data/projects';
 import Lenis from 'lenis';
@@ -21,12 +21,9 @@ gsap.registerPlugin(ScrollTrigger);
 export default function App() {
   const [activePage, setActivePage] = useState('home');
   const [selectedProject, setSelectedProject] = useState(projectsData[0]);
-  const [currency, setCurrency] = useState('INR');
 
   // Modal states
   const [isConsultationOpen, setIsConsultationOpen] = useState(false);
-  const [selectedMaterial, setSelectedMaterial] = useState(null);
-  const [isMaterialOpen, setIsMaterialOpen] = useState(false);
 
   // Lightbox state
   const [lightboxImages, setLightboxImages] = useState([]);
@@ -68,6 +65,16 @@ export default function App() {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
         return;
       }
+      // Skip on touch devices (no keyboard) and while any overlay is open
+      if (window.matchMedia('(pointer: coarse)').matches) {
+        return;
+      }
+      if (isConsultationOpen || isLightboxOpen) {
+        return;
+      }
+      if (document.body.style.overflow === 'hidden') {
+        return;
+      }
 
       if (e.key === '1') {
         setActivePage('home');
@@ -92,19 +99,10 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isConsultationOpen, isLightboxOpen]);
 
   const openConsultation = () => setIsConsultationOpen(true);
   const closeConsultation = () => setIsConsultationOpen(false);
-
-  const openMaterialModal = (material) => {
-    setSelectedMaterial(material);
-    setIsMaterialOpen(true);
-  };
-  const closeMaterialModal = () => {
-    setIsMaterialOpen(false);
-    setSelectedMaterial(null);
-  };
 
   const openLightbox = (images, index = 0) => {
     setLightboxImages(images);
@@ -117,24 +115,27 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#141413] flex flex-col justify-between selection:bg-[#C5A880] selection:text-[#141413]">
-      {/* Top Floating Glass Header */}
+      {/* Top Floating Glass Header (Desktop-only) */}
       <Navbar
         activePage={activePage}
         setActivePage={setActivePage}
         openConsultation={openConsultation}
-        currency={currency}
-        setCurrency={setCurrency}
+      />
+
+      {/* Mobile Bottom Tab Bar */}
+      <MobileTabBar
+        activePage={activePage}
+        setActivePage={setActivePage}
+        openConsultation={openConsultation}
       />
 
       {/* Main Content Area */}
-      <main className="flex-grow">
+      <main className="flex-grow pb-[calc(4.5rem_+_env(safe-area-inset-bottom))] md:pb-0">
         {activePage === 'home' && (
           <Home
             setActivePage={setActivePage}
             setSelectedProject={setSelectedProject}
             openConsultation={openConsultation}
-            openMaterialModal={openMaterialModal}
-            currency={currency}
           />
         )}
 
@@ -157,7 +158,6 @@ export default function App() {
 
         {activePage === 'services' && (
           <Services
-            currency={currency}
             openConsultation={openConsultation}
           />
         )}
@@ -191,12 +191,6 @@ export default function App() {
       <ConsultationModal
         isOpen={isConsultationOpen}
         onClose={closeConsultation}
-      />
-
-      <MaterialModal
-        material={selectedMaterial}
-        isOpen={isMaterialOpen}
-        onClose={closeMaterialModal}
       />
 
       <LightboxModal

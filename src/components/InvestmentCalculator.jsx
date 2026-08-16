@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react';
-import { Calculator, CheckCircle2, ArrowRight, ShieldCheck } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { Calculator, CheckCircle2, ArrowRight, ShieldCheck, Building2, Home, Landmark, Store } from 'lucide-react';
 
-export default function InvestmentCalculator({ currency = 'INR', openConsultation }) {
+export default function InvestmentCalculator({ openConsultation }) {
   const [propertyType, setPropertyType] = useState('penthouse');
   const [sqFt, setSqFt] = useState(6500);
   const [scopeTier, setScopeTier] = useState('turnkey');
@@ -11,20 +11,25 @@ export default function InvestmentCalculator({ currency = 'INR', openConsultatio
     'bespoke-joinery'
   ]);
 
-  const currencyRates = {
-    INR: { symbol: '₹', rate: 85.0, isINR: true },
-    USD: { symbol: '$', rate: 1.0, isINR: false },
-    EUR: { symbol: '€', rate: 0.92, isINR: false },
-    GBP: { symbol: '£', rate: 0.79, isINR: false },
-  };
+  const calcRef = useRef(null);
+  const [dockVisible, setDockVisible] = useState(false);
 
-  const currentCurrency = currencyRates[currency] || currencyRates.INR;
+  useEffect(() => {
+    const el = calcRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setDockVisible(entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const propertyTypes = [
-    { id: 'penthouse', label: 'Luxury Penthouse (Camellias / Magnolias)', basePerSqFt: 380, icon: '🏙️' },
-    { id: 'villa', label: 'Farmhouse Estate (Chhatarpur / Westend)', basePerSqFt: 440, icon: '🏛️' },
-    { id: 'heritage', label: 'Lutyens\' / Jor Bagh Bungalow', basePerSqFt: 510, icon: '🏰' },
-    { id: 'commercial', label: 'Boutique Commercial / Corporate Salon', basePerSqFt: 350, icon: '✨' },
+    { id: 'penthouse', label: 'Luxury Penthouse (Camellias / Magnolias)', basePerSqFt: 380, icon: Building2 },
+    { id: 'villa', label: 'Farmhouse Estate (Chhatarpur / Westend)', basePerSqFt: 440, icon: Home },
+    { id: 'heritage', label: 'Lutyens\' / Jor Bagh Bungalow', basePerSqFt: 510, icon: Landmark },
+    { id: 'commercial', label: 'Boutique Commercial / Corporate Salon', basePerSqFt: 350, icon: Store },
   ];
 
   const scopeTiers = [
@@ -81,15 +86,8 @@ export default function InvestmentCalculator({ currency = 'INR', openConsultatio
     const designFeeHighUSD = totalEstimateHighUSD * 0.16;
 
     const formatMoney = (usdVal) => {
-      if (currentCurrency.isINR) {
-        const inrCrores = (usdVal * 85.0) / 10000000;
-        return `₹${inrCrores.toFixed(2)} Cr`;
-      }
-      const converted = usdVal * currentCurrency.rate;
-      if (converted >= 1000000) {
-        return `${currentCurrency.symbol}${(converted / 1000000).toFixed(2)}M`;
-      }
-      return `${currentCurrency.symbol}${Math.round(converted / 1000).toLocaleString()}k`;
+      const inrCrores = (usdVal * 85.0) / 10000000;
+      return `₹${inrCrores.toFixed(2)} Cr`;
     };
 
     return {
@@ -101,10 +99,10 @@ export default function InvestmentCalculator({ currency = 'INR', openConsultatio
       propName: selectedProp.label,
       scopeName: selectedScope.title
     };
-  }, [propertyType, sqFt, scopeTier, selectedFeatures, currentCurrency]);
+  }, [propertyType, sqFt, scopeTier, selectedFeatures]);
 
   return (
-    <div className="bg-[#FFFFFF] border border-[#E5DFD3] rounded-4xl p-6 sm:p-10 md:p-12 shadow-2xl relative overflow-hidden">
+    <div ref={calcRef} className="bg-[#FFFFFF] border border-[#E5DFD3] rounded-4xl p-6 sm:p-10 md:p-12 shadow-2xl relative overflow-hidden">
       <div className="flex flex-col lg:flex-row gap-12 items-start">
         {/* LEFT COLUMN: Controls */}
         <div className="w-full lg:w-7/12 space-y-8">
@@ -138,7 +136,9 @@ export default function InvestmentCalculator({ currency = 'INR', openConsultatio
                       : 'border-[#E5DFD3] hover:border-[#141413]/50 bg-white'
                   }`}
                 >
-                  <span className="text-2xl mb-1 block">{type.icon}</span>
+                  <span className={`mb-1 block ${propertyType === type.id ? 'text-[#9E7D53]' : 'text-[#5A5650]'}`}>
+                    <type.icon className="w-6 h-6" />
+                  </span>
                   <p className="text-sm font-normal text-[#141413]">{type.label}</p>
                 </button>
               ))}
@@ -162,7 +162,7 @@ export default function InvestmentCalculator({ currency = 'INR', openConsultatio
               step="250"
               value={sqFt}
               onChange={(e) => setSqFt(Number(e.target.value))}
-              className="w-full h-2 bg-[#EAE5DB] rounded-lg cursor-pointer appearance-none"
+              className="range-lux w-full"
             />
             <div className="flex justify-between text-sm uppercase font-light text-[#5A5650]">
               <span>2,000 sq ft</span>
@@ -242,7 +242,7 @@ export default function InvestmentCalculator({ currency = 'INR', openConsultatio
                 Estimated Investment Range
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-[#242321] text-[#FAF8F5] text-sm font-mono font-light">
-                {currency}
+                INR
               </span>
             </div>
 
@@ -306,6 +306,32 @@ export default function InvestmentCalculator({ currency = 'INR', openConsultatio
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Results Dock */}
+      <div
+        className={`fixed inset-x-0 z-40 lg:hidden transition-transform duration-300 ease-out ${
+          dockVisible ? 'translate-y-0' : 'translate-y-[150%]'
+        }`}
+        style={{ bottom: 'calc(4.25rem + env(safe-area-inset-bottom))' }}
+      >
+        <div className="mx-3 bg-[#0F0F0E] text-[#FAF8F5] rounded-2xl border border-[#2E2D2A] shadow-[0_10px_30px_rgba(0,0,0,0.35)] px-4 py-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[10px] uppercase tracking-wider text-[#A09A90] font-light">
+              Est. Turnkey Scope
+            </p>
+            <p className="text-sm font-normal text-[#FAF8F5] truncate">
+              {calculations.totalLow} – {calculations.totalHigh}
+            </p>
+          </div>
+          <button
+            onClick={openConsultation}
+            className="shrink-0 bg-[#FAF8F5] text-[#0F0F0E] rounded-full px-4 py-2 text-sm font-normal flex items-center space-x-1.5 cursor-pointer select-none tap-press"
+          >
+            <span>Inquire</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </div>

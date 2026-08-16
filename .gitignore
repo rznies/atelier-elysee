@@ -28,3 +28,6 @@ dist-ssr
 .gemini/
 .system_generated/
 .tempmediaStorage/
+
+.vercel
+.env*

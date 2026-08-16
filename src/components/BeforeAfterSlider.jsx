@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { MoveHorizontal, Sparkles, Layers } from 'lucide-react';
+import { unsplashSrcSet } from '../utils/image';
 
 export default function BeforeAfterSlider({
   beforeImage,
@@ -64,7 +65,11 @@ export default function BeforeAfterSlider({
         {/* AFTER IMAGE (Underneath, Full Width) */}
         <img
           src={afterImage}
+          srcSet={unsplashSrcSet(afterImage)}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 66vw"
           alt="After Transformation"
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
         />
 
@@ -84,7 +89,11 @@ export default function BeforeAfterSlider({
         >
           <img
             src={beforeImage}
+            srcSet={unsplashSrcSet(beforeImage)}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 66vw"
             alt="Before Renovation"
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover select-none"
             style={{
               width: containerRef.current ? `${containerRef.current.clientWidth}px` : '100%',

@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, ArrowUpRight, MapPin, Maximize2, ChevronRight } from 'lucide-react';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import { projectsData } from '../data/projects';
+import { unsplashSrcSet } from '../utils/image';
 
 export default function ProjectDetail({
   project,
@@ -42,7 +43,7 @@ export default function ProjectDetail({
           <span>Back to Projects</span>
         </button>
 
-        <span className="text-sm font-mono text-[#8A857D] font-light">
+        <span className="text-sm font-mono text-[#68645E] font-light">
           {currentIndex + 1} / {projectsData.length}
         </span>
       </div>
@@ -92,10 +93,14 @@ export default function ProjectDetail({
       </div>
 
       {/* Hero Showcase Image */}
-      <div className="relative rounded-4xl sm:rounded-5xl overflow-hidden shadow-2xl border border-[#E5DFD3] aspect-[16/9] group">
+      <div className="relative rounded-4xl sm:rounded-5xl overflow-hidden shadow-2xl border border-[#E5DFD3] aspect-[4/3] md:aspect-[16/9] group">
         <img
           src={project.heroImage}
+          srcSet={unsplashSrcSet(project.heroImage)}
+          sizes="(max-width: 1440px) 100vw, 1440px"
           alt={project.title}
+          fetchpriority="high"
+          decoding="async"
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end justify-between p-6 sm:p-10">
@@ -146,7 +151,7 @@ export default function ProjectDetail({
               key={idx}
               className="p-6 bg-[#FFFFFF] border border-[#E5DFD3] rounded-3xl space-y-2 shadow-sm"
             >
-              <span className="text-sm font-mono text-[#9E7D53] uppercase font-light">Plate 0{idx + 1}</span>
+              <span className="text-sm font-mono text-[#7A5C33] uppercase font-light">Plate 0{idx + 1}</span>
               <h3 className="font-display text-sm text-[#141413] font-normal">{mat.name}</h3>
               <p className="text-sm text-[#5A5650] leading-relaxed font-light">{mat.desc}</p>
             </div>
@@ -170,10 +175,14 @@ export default function ProjectDetail({
             >
               <img
                 src={img.url}
+                srcSet={unsplashSrcSet(img.url)}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 alt={img.caption}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4 text-white">
+              <div className="absolute inset-0 bg-black/40 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex items-end p-4 text-white">
                 <p className="text-sm font-light">{img.caption}</p>
               </div>
             </div>
@@ -201,11 +210,15 @@ export default function ProjectDetail({
           >
             <img
               src={nextProject.heroImage}
+              srcSet={unsplashSrcSet(nextProject.heroImage)}
+              sizes="80px"
               alt={nextProject.title}
+              loading="lazy"
+              decoding="async"
               className="w-14 h-14 rounded-2xl object-cover"
             />
             <div className="text-left">
-              <span className="text-sm uppercase text-[#8A857D] font-light block">Next Project</span>
+              <span className="text-sm uppercase text-[#68645E] font-light block">Next Project</span>
               <span className="font-display text-sm font-normal text-[#141413]">
                 {nextProject.title}
               </span>
